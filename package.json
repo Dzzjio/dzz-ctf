@@ -2,6 +2,9 @@
   "name": "dzz-ctf",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "^22.18.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,6 +12,8 @@
     "lint": "oxlint",
     "typecheck": "next typegen && tsc --noEmit",
     "vm:build": "vm/build.sh",
+    "vm:fetch": "node vm/fetch.mjs",
+    "vm:pin": "node vm/fetch.mjs --pin",
     "vm:test": "node --test --test-force-exit --test-concurrency=3 \"vm/test/*.test.mjs\"",
     "v86:copy": "cp node_modules/v86/build/libv86.mjs node_modules/v86/build/v86.wasm node_modules/v86/build/v86-fallback.wasm public/v86/",
     "predev": "npm run --silent v86:copy",
