@@ -3,9 +3,9 @@ import { challenges } from "@/challenges";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-12">
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-8">
       <header className="max-w-prose space-y-2">
-        <h1 className="text-2xl font-semibold">dzz-ctf</h1>
+        <h1 className="text-2xl font-semibold">Challenges</h1>
         <p className="text-muted">
           Practise Linux privilege escalation on real 32-bit machines that run inside this tab. You
           start as an ordinary user. Become root and read <code>/root/flag.txt</code>.

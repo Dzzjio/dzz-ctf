@@ -4,8 +4,8 @@ import "@xterm/xterm/css/xterm.css";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import head from "@/assets/terminal-head.webp";
+import { fetchFlag } from "@/lib/challenge-api";
 import { bootVm } from "@/lib/vm/boot";
-import type { ChallengeInput } from "@/lib/vm/machine";
 
 type Status =
   | { name: "off" }
@@ -26,7 +26,7 @@ function statusText(status: Status): string {
   }
 }
 
-export function VmTerminal({ challengeId, flag }: ChallengeInput) {
+export function VmTerminal({ challengeId }: { challengeId: string }) {
   const container = useRef<HTMLDivElement>(null);
   const shutDown = useRef<() => void>(() => {});
   const [status, setStatus] = useState<Status>({ name: "off" });
@@ -47,8 +47,15 @@ export function VmTerminal({ challengeId, flag }: ChallengeInput) {
     };
 
     try {
-      const { Terminal } = await import("@xterm/xterm");
+      const [{ Terminal }, result] = await Promise.all([
+        import("@xterm/xterm"),
+        fetchFlag(challengeId),
+      ]);
       if (cancelled || !container.current) return;
+      if ("error" in result) {
+        setStatus({ name: "failed", message: result.error });
+        return;
+      }
 
       // Fixed at 80x24: a serial line cannot tell the guest about a resize.
       const terminal = new Terminal({
@@ -73,7 +80,7 @@ export function VmTerminal({ challengeId, flag }: ChallengeInput) {
 
       const stopVm = await bootVm(
         terminal,
-        { challengeId, flag },
+        { challengeId, flag: result.flag },
         {
           onDownload: (bytes) => setStatus({ name: "downloading", bytes }),
           onFirstOutput: () => setStatus({ name: "running" }),
