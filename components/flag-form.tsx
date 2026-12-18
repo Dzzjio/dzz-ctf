@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import { submitFlag } from "@/lib/challenge-api";
@@ -7,6 +8,7 @@ import { submitFlag } from "@/lib/challenge-api";
 type Props = { challengeId: string; points: number };
 
 export function FlagForm({ challengeId, points }: Props) {
+  const router = useRouter();
   const { data: session, isPending } = useSession();
   const [flag, setFlag] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -21,8 +23,12 @@ export function FlagForm({ challengeId, points }: Props) {
 
     if ("error" in result) setMessage(result.error);
     else if (!result.correct) setMessage("That is not your flag for this challenge.");
-    else if (result.firstSolve) setMessage(`Correct! You earned ${points} points.`);
-    else setMessage("Correct, but you had already solved this one.");
+    else if (!result.firstSolve) setMessage("Correct, but you had already solved this one.");
+    else {
+      setMessage(`Correct! You earned ${points} points.`);
+      // The challenge menu and the leaderboard have changed.
+      router.refresh();
+    }
   }
 
   if (isPending) return null;
@@ -30,6 +36,7 @@ export function FlagForm({ challengeId, points }: Props) {
     return (
       <p className="text-sm text-muted">
         You can play without an account. To earn points, sign in before you boot the VM.
+        The leaderboard then shows your GitHub username.
       </p>
     );
   }

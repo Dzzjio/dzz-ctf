@@ -5,8 +5,8 @@ A practice platform for Linux privilege escalation. Every challenge is a real
 [v86](https://github.com/copy/v86) emulator. There are no servers running VMs,
 so the whole site can be hosted for free.
 
-**Status:** you can play three challenges, sign in with GitHub and submit your own
-flags. The leaderboard is not built yet. See [docs/DESIGN.md](docs/DESIGN.md).
+**Status:** the site works locally, with three challenges, GitHub login and a
+leaderboard. It is not online yet. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## What this can't prevent
 
@@ -37,7 +37,7 @@ Everything else works without one.
 | Command | What it does |
 | --- | --- |
 | `npm run vm:test` | Boots every challenge under Node, checks the flag is protected, and solves it |
-| `npm test` | Tests the flags, the login and the API. Needs the database and `npm run build` |
+| `npm test` | Tests the flags, the login, the scores and the API. Needs the database and `npm run build` |
 | `npm run db:migrate` | Applies new files from `db/migrations` |
 | `npm run lint` | oxlint |
 | `npm run typecheck` | TypeScript |
@@ -67,6 +67,9 @@ Everything else works without one.
   player's id and the challenge, using HMAC-SHA256. Flags are never stored.
 - **Submitting:** the server derives the flag again and compares the two in
   constant time. Players get 10 submissions a minute, counted in Postgres.
+- **Leaderboard:** shows GitHub usernames. Points are added up from the solves each
+  time, using the values in `challenges/index.ts`, so changing a challenge's points
+  also changes past scores.
 - **Guests** can play without an account. Their VM holds a fixed flag that scores
   nothing.
 

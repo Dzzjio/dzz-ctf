@@ -1,6 +1,6 @@
 # Design: CTF practice platform with in-browser Linux VMs
 
-Agreed on 2026-12-18, based on the source of v86 0.5.494 and the hosts' docs at that time. Phases 1 to 3 are done.
+Agreed on 2026-12-18, based on the source of v86 0.5.494 and the hosts' docs at that time. Phases 1 to 4 are done.
 
 ## What can't work as written
 - **The flag can't be hidden from the player.** Their own browser receives it from the API, so DevTools shows it without solving anything. No client-side VM can fix this.

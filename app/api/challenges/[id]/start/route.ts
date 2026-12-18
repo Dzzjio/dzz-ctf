@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/chal
   const challenge = findChallenge((await params).id);
   if (!challenge) return Response.json({ error: "Unknown challenge." }, { status: 404 });
 
-  const playerId = await getPlayerId(request);
+  const playerId = await getPlayerId(request.headers);
   if (!playerId) return Response.json({ error: "Sign in first." }, { status: 401 });
   if (!(await isWithinLimit(`start:${playerId}`, STARTS_PER_MINUTE))) return tooManyRequests();
 

@@ -1,10 +1,18 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { signOut, useSession } from "@/lib/auth-client";
 import { SignInButton } from "./sign-in-button";
 
 export function AccountMenu() {
+  const router = useRouter();
   const { data: session, isPending } = useSession();
+
+  async function leave() {
+    await signOut();
+    // Clears the player's solved marks from the challenge menu.
+    router.refresh();
+  }
 
   if (isPending) return null;
   if (!session) return <SignInButton />;
@@ -13,7 +21,7 @@ export function AccountMenu() {
       <span>{session.user.name}</span>
       <button
         type="button"
-        onClick={() => void signOut()}
+        onClick={leave}
         className="text-muted hover:text-foreground"
       >
         Sign out
