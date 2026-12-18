@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "dzz-ctf",
+  title: { default: "dzz-ctf", template: "%s | dzz-ctf" },
   description: "Practise Linux privilege escalation on real VMs that run in your browser.",
 };
 
@@ -27,9 +27,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full bg-background font-sans text-foreground">
         <div className="mx-auto flex min-h-16 w-full max-w-4xl items-center justify-between gap-4 px-4">
-          <Link href="/" className="font-semibold hover:text-accent">
-            dzz-ctf
-          </Link>
+          <nav className="flex flex-wrap items-baseline gap-x-6">
+            <Link href="/" className="font-semibold hover:text-accent">
+              dzz-ctf
+            </Link>
+            <Link href="/leaderboard" className="text-sm text-muted hover:text-foreground">
+              Leaderboard
+            </Link>
+          </nav>
           <AccountMenu />
         </div>
         {children}

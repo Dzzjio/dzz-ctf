@@ -1,11 +1,10 @@
 "use client";
 
 import "@xterm/xterm/css/xterm.css";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import head from "@/assets/terminal-head.webp";
 import { fetchFlag } from "@/lib/challenge-api";
 import { bootVm } from "@/lib/vm/boot";
+import { HeadScreen } from "./head-screen";
 
 type Status =
   | { name: "off" }
@@ -98,17 +97,8 @@ export function VmTerminal({ challengeId }: { challengeId: string }) {
   const canStart = status.name === "off" || status.name === "failed";
 
   return (
-    <section aria-label="Virtual machine" className="relative mx-auto w-fit max-w-full">
-      {/* Too wide for small windows, which get a plain box instead. The picture's
-          black background disappears because "lighten" keeps the brighter colour. */}
-      <Image
-        src={head}
-        alt=""
-        unoptimized
-        className="hidden h-[1357px] w-[1197px] max-w-none mix-blend-lighten xl:block"
-      />
-      {/* From xl up, this covers the blue screen in the picture. */}
-      <div className="relative overflow-x-auto rounded border border-line bg-terminal p-3 xl:absolute xl:top-[248px] xl:left-[290px] xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0">
+    <section aria-label="Virtual machine">
+      <HeadScreen>
         {/* Sized for 80x24 so the page does not jump when the terminal opens. */}
         <div
           ref={container}
@@ -132,7 +122,7 @@ export function VmTerminal({ challengeId }: { challengeId: string }) {
             </button>
           )}
         </div>
-      </div>
+      </HeadScreen>
     </section>
   );
 }
