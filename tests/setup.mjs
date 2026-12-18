@@ -25,7 +25,7 @@ export async function createTestDatabase(name, baseUrl) {
     GITHUB_CLIENT_SECRET: "test-client-secret",
   });
   execFileSync("node", [path.join(root, "db/migrate.mjs")]);
-  return new Pool({ connectionString: process.env.DATABASE_URL });
+  return new Pool({ connectionString: process.env.DATABASE_URL, application_name: "tests" });
 }
 
 /** Adds a player with a session, and returns their id and session cookie. */

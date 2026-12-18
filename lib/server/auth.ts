@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { getSessionCookie } from "better-auth/cookies";
 import { getDb } from "./db.ts";
 import { requireEnv } from "./env.ts";
 
@@ -46,6 +47,8 @@ export function getAuth() {
 
 /** The id of the signed-in player, or undefined. */
 export async function getPlayerId(headers: Headers): Promise<string | undefined> {
+  // Guests need no database. Preview deployments, for example, have none.
+  if (!getSessionCookie(headers)) return undefined;
   const session = await getAuth().api.getSession({
     headers,
     // Only /api/auth can renew the cookie along with the session.
