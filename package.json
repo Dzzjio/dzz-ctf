@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "typecheck": "next typegen && tsc --noEmit",
     "vm:build": "vm/build.sh",
-    "vm:test": "node vm/boot-test.mjs",
+    "vm:test": "node --test --test-force-exit --test-concurrency=3 \"vm/test/*.test.mjs\"",
     "v86:copy": "cp node_modules/v86/build/libv86.mjs node_modules/v86/build/v86.wasm node_modules/v86/build/v86-fallback.wasm public/v86/",
     "predev": "npm run --silent v86:copy",
     "prebuild": "npm run --silent v86:copy"
