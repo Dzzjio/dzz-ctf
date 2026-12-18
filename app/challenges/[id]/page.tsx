@@ -23,14 +23,14 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
   if (!challenge) notFound();
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-12">
-      <Link href="/" className="w-fit text-sm text-muted hover:text-foreground">
-        All challenges
-      </Link>
-      <header className="max-w-prose space-y-2">
+    <main className="flex w-full flex-col gap-6 px-4 py-12">
+      <header className="mx-auto w-full max-w-4xl space-y-2">
+        <Link href="/" className="text-sm text-muted hover:text-foreground">
+          All challenges
+        </Link>
         <h1 className="text-2xl font-semibold">{challenge.title}</h1>
         <p className="font-mono text-sm text-muted">{challenge.points} points</p>
-        <p>{challenge.briefing}</p>
+        <p className="max-w-prose">{challenge.briefing}</p>
         <p className="text-muted">
           Become root and read <code>/root/flag.txt</code>.
         </p>
