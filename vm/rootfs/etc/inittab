@@ -1,0 +1,4 @@
+# -f skips the password: the player is logged in automatically, and only as the
+# unprivileged user. Exiting the shell starts a new one.
+ttyS0::respawn:/bin/login -f player
+::ctrlaltdel:/sbin/reboot

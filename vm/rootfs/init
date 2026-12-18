@@ -1,0 +1,17 @@
+#!/bin/sh
+# First process in the guest. Sets up the kernel filesystems, then hands over to
+# busybox init, which keeps a player shell running on the serial console.
+
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+mount -t devtmpfs -o mode=0755,nosuid dev /dev
+mkdir -p /dev/pts /dev/shm
+mount -t devpts -o mode=0620,gid=5,nosuid,noexec devpts /dev/pts
+mount -t tmpfs -o mode=1777,nosuid,nodev shm /dev/shm
+mount -t proc -o nosuid,nodev,noexec proc /proc
+mount -t sysfs -o nosuid,nodev,noexec sys /sys
+
+hostname -F /etc/hostname
+ip link set lo up
+
+exec /sbin/init
