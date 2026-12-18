@@ -1,0 +1,34 @@
+{
+  "name": "dzz-ctf",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "oxlint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "vm:build": "vm/build.sh",
+    "vm:test": "node vm/boot-test.mjs",
+    "v86:copy": "cp node_modules/v86/build/libv86.mjs node_modules/v86/build/v86.wasm node_modules/v86/build/v86-fallback.wasm public/v86/",
+    "predev": "npm run --silent v86:copy",
+    "prebuild": "npm run --silent v86:copy"
+  },
+  "dependencies": {
+    "@xterm/xterm": "^6.0.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "v86": "^0.5.494"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "oxlint": "^1.98.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "type": "module"
+}
