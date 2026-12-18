@@ -1,0 +1,19 @@
+# Local database for development and tests. Production uses Neon.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: dzz_ctf
+      POSTGRES_PASSWORD: local-development-only
+      POSTGRES_DB: dzz_ctf
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U dzz_ctf
+      interval: 1s
+      retries: 30
+
+volumes:
+  db-data:
