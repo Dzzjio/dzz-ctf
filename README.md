@@ -5,8 +5,9 @@ A practice platform for Linux privilege escalation. Every challenge is a real
 [v86](https://github.com/copy/v86) emulator. There are no servers running VMs,
 so the whole site can be hosted for free.
 
-**Status:** the VM boots and gives you a shell. Challenges, accounts, flags and
-the leaderboard are not built yet. See [docs/DESIGN.md](docs/DESIGN.md).
+**Status:** three challenges can be played with a placeholder flag. Accounts,
+per-player flags and the leaderboard are not built yet. See
+[docs/DESIGN.md](docs/DESIGN.md).
 
 ## What this can't prevent
 
@@ -30,7 +31,7 @@ npm run dev        # http://localhost:3000
 
 | Command | What it does |
 | --- | --- |
-| `npm run vm:test` | Boots the image under Node and checks the player's shell |
+| `npm run vm:test` | Boots every challenge under Node, checks the flag is protected, and solves it |
 | `npm run lint` | oxlint |
 | `npm run typecheck` | TypeScript |
 | `npm run build` | Production build |
@@ -42,8 +43,23 @@ npm run dev        # http://localhost:3000
    memory and disappears when the tab closes.
 2. `lib/vm/boot.ts` starts v86 with those files and connects the machine's
    serial port to xterm.js.
-3. `vm/rootfs/init` mounts the kernel filesystems, then busybox init logs in the
-   unprivileged `player` user.
+3. `lib/vm/machine.ts` puts the challenge name and the flag on a 9p filesystem
+   shared with the machine. The image itself contains no flag.
+4. `vm/rootfs/init` moves the flag to `/root/flag.txt`, readable only by root, and
+   disconnects the shared filesystem. It then sets up the chosen challenge and
+   deletes the others. If any step fails, the boot stops.
+5. busybox init logs in the unprivileged `player` user.
+
+## Add a challenge
+
+**Spoilers:** the files below show how each challenge is solved.
+
+1. Add its title, points and briefing to `challenges/index.ts`.
+2. Create `vm/challenges/<id>/setup.sh`. It runs as root in that directory, once,
+   before the player logs in.
+3. Create `vm/test/<id>.test.mjs` with the solution, and add a check for the
+   vulnerability to `vm/test/challenge.mjs`.
+4. Run `npm run vm:build` and `npm run vm:test`.
 
 ## Third-party files
 

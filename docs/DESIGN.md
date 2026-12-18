@@ -1,6 +1,6 @@
 # Design: CTF practice platform with in-browser Linux VMs
 
-Agreed on 2026-12-18, based on the source of v86 0.5.494 and the hosts' docs at that time. Phase 1 is done.
+Agreed on 2026-12-18, based on the source of v86 0.5.494 and the hosts' docs at that time. Phases 1 and 2 are done.
 
 ## What can't work as written
 - **The flag can't be hidden from the player.** Their own browser receives it from the API, so DevTools shows it without solving anything. No client-side VM can fix this.
@@ -15,7 +15,7 @@ Agreed on 2026-12-18, based on the source of v86 0.5.494 and the hosts' docs at 
 - **Later features:** v86 has save/restore and an `inbrowser` network between VMs. Snapshots must be taken before the flag goes in.
 
 ## Choices
-- **Image: 32-bit Alpine, with the whole system in the initrd.** It's simpler than Buildroot and needs no disk. Booting from 9p would fetch many small files, which is bad on a hotspot. The kernel and initrd come to 10.5 MB, or about 13 MB with the emulator.
+- **Image: 32-bit Alpine, with the whole system in the initrd.** It's simpler than Buildroot and needs no disk. Booting from 9p would fetch many small files, which is bad on a hotspot. The kernel and initrd come to 11.4 MB, or about 14 MB with the emulator.
 - **One image, three challenges.** Only the selected vulnerability is switched on at boot, so the easiest one can't unlock the others.
 - **Database: Neon.** Supabase pauses free projects after about 7 quiet days until you restore them by hand, which is bad for a portfolio link. Neon sleeps and wakes by itself, and its free plan includes auth with GitHub login.
 - **Image hosting: Vercel.** The free plan has 100 GB of transfer a month, or about 5,000 first visits at 20 MB. Its 100 MB upload limit applies to CLI deploys.
