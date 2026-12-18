@@ -4,6 +4,12 @@ import { challenges, findChallenge } from "@/challenges";
 import { FlagForm } from "@/components/flag-form";
 import { VmTerminal } from "@/components/vm-terminal";
 
+// Every page is built ahead of time. Without this, an unknown challenge would
+// answer with status 200 instead of 404.
+export const ensureStatic = "navigation";
+// The whole page depends on the id, so there is no shared part to show early.
+export const instant = false;
+
 export function generateStaticParams() {
   return challenges.map(({ id }) => ({ id }));
 }
@@ -12,7 +18,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/challenges/[id]">): Promise<Metadata> {
   const challenge = findChallenge((await params).id);
-  return { title: challenge ? `${challenge.title} | dzz-ctf` : "dzz-ctf" };
+  return { title: challenge?.title };
 }
 
 export default async function ChallengePage({ params }: PageProps<"/challenges/[id]">) {

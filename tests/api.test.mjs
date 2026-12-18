@@ -1,4 +1,4 @@
-// Attacks the API of the production build. Needs `npm run build`.
+// Attacks the API and checks the pages of the production build. Needs `npm run build`.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -35,6 +35,8 @@ function post(action, { challenge = "tidy-up", cookie = "", body = {} } = {}) {
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
+const getPage = async (url, cookie = "") =>
+  (await fetch(BASE + url, { headers: { Cookie: cookie } })).text();
 const submit = (cookie, flag, challenge) => post("submit", { cookie, challenge, body: { flag } });
 const solvesOf = async (id) =>
   (await db.query("select challenge_id from solves where user_id = $1", [id])).rows;
@@ -121,4 +123,25 @@ test("submissions are limited per player, until the minute is over", async () =>
     `submit:${player.id}`,
   ]);
   assert.equal((await submit(player.cookie, "FLAG{no}")).status, 200, "allowed again");
+});
+
+test("the menu marks what you solved, and only for you", async () => {
+  const [player, other] = [await createPlayer(db), await createPlayer(db)];
+  await submit(player.cookie, createFlag(player.id, "tidy-up"));
+  for (const [cookie, marks] of [[player.cookie, 1], [other.cookie, 0], ["", 0]]) {
+    assert.equal((await getPage("/", cookie)).match(/>Solved</g)?.length ?? 0, marks);
+  }
+});
+
+test("the leaderboard shows a new solve at once", async () => {
+  const player = await createPlayer(db);
+  assert.ok(!(await getPage("/leaderboard")).includes(player.id));
+  await submit(player.cookie, createFlag(player.id, "tidy-up"));
+  assert.ok((await getPage("/leaderboard")).includes(`>${player.id}<`));
+});
+
+test("an unknown challenge page answers 404", async () => {
+  assert.equal((await fetch(`${BASE}/challenges/tidy-up`)).status, 200);
+  assert.equal((await fetch(`${BASE}/challenges/nope`)).status, 404);
+  assert.equal((await fetch(`${BASE}/challenges/nope`)).status, 404, "the second time too");
 });
