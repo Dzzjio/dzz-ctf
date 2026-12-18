@@ -12,11 +12,15 @@
     "vm:test": "node --test --test-force-exit --test-concurrency=3 \"vm/test/*.test.mjs\"",
     "v86:copy": "cp node_modules/v86/build/libv86.mjs node_modules/v86/build/v86.wasm node_modules/v86/build/v86-fallback.wasm public/v86/",
     "predev": "npm run --silent v86:copy",
-    "prebuild": "npm run --silent v86:copy"
+    "prebuild": "npm run --silent v86:copy",
+    "db:migrate": "node db/migrate.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {
     "@xterm/xterm": "^6.0.0",
+    "better-auth": "^1.7.30",
     "next": "16.5.3",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "v86": "^0.5.494"
@@ -24,6 +28,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "oxlint": "^1.98.0",

@@ -1,9 +1,11 @@
 "use client";
 
 import "@xterm/xterm/css/xterm.css";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import head from "@/assets/terminal-head.webp";
+import { fetchFlag } from "@/lib/challenge-api";
 import { bootVm } from "@/lib/vm/boot";
-import type { ChallengeInput } from "@/lib/vm/machine";
 
 type Status =
   | { name: "off" }
@@ -24,7 +26,7 @@ function statusText(status: Status): string {
   }
 }
 
-export function VmTerminal({ challengeId, flag }: ChallengeInput) {
+export function VmTerminal({ challengeId }: { challengeId: string }) {
   const container = useRef<HTMLDivElement>(null);
   const shutDown = useRef<() => void>(() => {});
   const [status, setStatus] = useState<Status>({ name: "off" });
@@ -35,6 +37,7 @@ export function VmTerminal({ challengeId, flag }: ChallengeInput) {
   async function start() {
     shutDown.current();
     setStatus({ name: "downloading", bytes: 0 });
+    container.current?.scrollIntoView({ block: "center" });
 
     let cancelled = false;
     const cleanups: (() => void)[] = [];
@@ -44,18 +47,32 @@ export function VmTerminal({ challengeId, flag }: ChallengeInput) {
     };
 
     try {
-      const { Terminal } = await import("@xterm/xterm");
+      const [{ Terminal }, result] = await Promise.all([
+        import("@xterm/xterm"),
+        fetchFlag(challengeId),
+      ]);
       if (cancelled || !container.current) return;
+      if ("error" in result) {
+        setStatus({ name: "failed", message: result.error });
+        return;
+      }
 
       // Fixed at 80x24: a serial line cannot tell the guest about a resize.
       const terminal = new Terminal({
         cols: 80,
         rows: 24,
         cursorBlink: true,
-        fontSize: 14,
+        fontSize: 13,
         // Shorter rows cut off the underscores of some fonts, such as DejaVu Sans Mono.
         lineHeight: 1.3,
-        theme: { background: "#0b0f0e", foreground: "#d5ddd9", cursor: "#5fd38d" },
+        // See-through, so the screen of the picture behind it shows.
+        allowTransparency: true,
+        theme: {
+          background: "#00000000",
+          foreground: "#e6ecea",
+          cursor: "#5fd38d",
+          cursorAccent: "#11165e",
+        },
       });
       cleanups.push(() => terminal.dispose());
       terminal.open(container.current);
@@ -63,7 +80,7 @@ export function VmTerminal({ challengeId, flag }: ChallengeInput) {
 
       const stopVm = await bootVm(
         terminal,
-        { challengeId, flag },
+        { challengeId, flag: result.flag },
         {
           onDownload: (bytes) => setStatus({ name: "downloading", bytes }),
           onFirstOutput: () => setStatus({ name: "running" }),
@@ -81,22 +98,40 @@ export function VmTerminal({ challengeId, flag }: ChallengeInput) {
   const canStart = status.name === "off" || status.name === "failed";
 
   return (
-    <section aria-label="Virtual machine" className="w-fit max-w-full">
-      <div className="flex min-h-10 items-center justify-between gap-4 pb-3">
-        <output className="font-mono text-sm text-muted">{statusText(status)}</output>
-        {canStart && (
-          <button
-            type="button"
-            onClick={start}
-            className="rounded bg-accent px-4 py-2 text-sm font-medium text-background hover:brightness-110"
-          >
-            {status.name === "failed" ? "Try again" : "Boot VM (14 MB)"}
-          </button>
-        )}
-      </div>
-      <div className="overflow-x-auto rounded border border-line bg-terminal p-3">
+    <section aria-label="Virtual machine" className="relative mx-auto w-fit max-w-full">
+      {/* Too wide for small windows, which get a plain box instead. The picture's
+          black background disappears because "lighten" keeps the brighter colour. */}
+      <Image
+        src={head}
+        alt=""
+        unoptimized
+        className="hidden h-[1357px] w-[1197px] max-w-none mix-blend-lighten xl:block"
+      />
+      {/* From xl up, this covers the blue screen in the picture. */}
+      <div className="relative overflow-x-auto rounded border border-line bg-terminal p-3 xl:absolute xl:top-[248px] xl:left-[290px] xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0">
         {/* Sized for 80x24 so the page does not jump when the terminal opens. */}
-        <div ref={container} className="min-h-[480px] min-w-[680px]" />
+        <div
+          ref={container}
+          className="min-h-[456px] min-w-[632px] [&_.xterm-viewport]:bg-transparent! [&_.xterm-viewport]:[scrollbar-width:none]"
+        />
+        <div
+          className={
+            status.name === "running"
+              ? "sr-only"
+              : "absolute inset-0 flex flex-col items-center justify-center gap-4"
+          }
+        >
+          <output className="font-mono text-sm">{statusText(status)}</output>
+          {canStart && (
+            <button
+              type="button"
+              onClick={start}
+              className="rounded bg-accent px-4 py-2 text-sm font-medium text-background hover:brightness-110"
+            >
+              {status.name === "failed" ? "Try again" : "Boot VM (14 MB)"}
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );
