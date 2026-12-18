@@ -45,7 +45,11 @@ export function getAuth() {
 }
 
 /** The id of the signed-in player, or undefined. */
-export async function getPlayerId(request: Request): Promise<string | undefined> {
-  const session = await getAuth().api.getSession({ headers: request.headers });
+export async function getPlayerId(headers: Headers): Promise<string | undefined> {
+  const session = await getAuth().api.getSession({
+    headers,
+    // Only /api/auth can renew the cookie along with the session.
+    query: { disableRefresh: true },
+  });
   return session?.user.id;
 }

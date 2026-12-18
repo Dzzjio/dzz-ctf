@@ -1,8 +1,8 @@
 import { findChallenge } from "@/challenges";
 import { getPlayerId } from "@/lib/server/auth";
-import { getDb } from "@/lib/server/db";
 import { isCorrectFlag } from "@/lib/server/flag";
 import { isWithinLimit, tooManyRequests } from "@/lib/server/rate-limit";
+import { recordSolve } from "@/lib/server/scores";
 
 const SUBMISSIONS_PER_MINUTE = 10;
 const MAX_FLAG_LENGTH = 200;
@@ -22,7 +22,7 @@ export async function POST(
   const challenge = findChallenge((await params).id);
   if (!challenge) return Response.json({ error: "Unknown challenge." }, { status: 404 });
 
-  const playerId = await getPlayerId(request);
+  const playerId = await getPlayerId(request.headers);
   if (!playerId) return Response.json({ error: "Sign in first." }, { status: 401 });
   if (!(await isWithinLimit(`submit:${playerId}`, SUBMISSIONS_PER_MINUTE))) return tooManyRequests();
 
@@ -30,9 +30,8 @@ export async function POST(
   if (!flag) return Response.json({ error: "Enter a flag." }, { status: 400 });
   if (!isCorrectFlag(flag, playerId, challenge.id)) return Response.json({ correct: false });
 
-  const { rowCount } = await getDb().query(
-    "insert into solves (user_id, challenge_id) values ($1, $2) on conflict do nothing",
-    [playerId, challenge.id],
-  );
-  return Response.json({ correct: true, firstSolve: rowCount === 1 });
+  return Response.json({
+    correct: true,
+    firstSolve: await recordSolve(playerId, challenge.id),
+  });
 }
