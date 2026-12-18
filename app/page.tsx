@@ -1,16 +1,29 @@
-import { VmTerminal } from "@/components/vm-terminal";
+import Link from "next/link";
+import { challenges } from "@/challenges";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-12">
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-12">
       <header className="max-w-prose space-y-2">
         <h1 className="text-2xl font-semibold">dzz-ctf</h1>
         <p className="text-muted">
-          A real 32-bit Linux machine, running inside this tab. Nothing you do in it leaves your
-          browser, and closing the tab wipes it.
+          Practise Linux privilege escalation on real 32-bit machines that run inside this tab. You
+          start as an ordinary user. Become root and read <code>/root/flag.txt</code>.
         </p>
       </header>
-      <VmTerminal />
+      <ul className="divide-y divide-line border-y border-line">
+        {challenges.map(({ id, title, points }) => (
+          <li key={id}>
+            <Link
+              href={`/challenges/${id}`}
+              className="flex items-baseline justify-between gap-4 py-4 hover:text-accent"
+            >
+              <span className="font-medium">{title}</span>
+              <span className="font-mono text-sm text-muted">{points} points</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }

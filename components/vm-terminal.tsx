@@ -3,6 +3,7 @@
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef, useState } from "react";
 import { bootVm } from "@/lib/vm/boot";
+import type { ChallengeInput } from "@/lib/vm/machine";
 
 type Status =
   | { name: "off" }
@@ -23,7 +24,7 @@ function statusText(status: Status): string {
   }
 }
 
-export function VmTerminal() {
+export function VmTerminal({ challengeId, flag }: ChallengeInput) {
   const container = useRef<HTMLDivElement>(null);
   const shutDown = useRef<() => void>(() => {});
   const [status, setStatus] = useState<Status>({ name: "off" });
@@ -52,19 +53,25 @@ export function VmTerminal() {
         rows: 24,
         cursorBlink: true,
         fontSize: 14,
+        // Shorter rows cut off the underscores of some fonts, such as DejaVu Sans Mono.
+        lineHeight: 1.3,
         theme: { background: "#0b0f0e", foreground: "#d5ddd9", cursor: "#5fd38d" },
       });
       cleanups.push(() => terminal.dispose());
       terminal.open(container.current);
       terminal.focus();
 
-      const emulator = await bootVm(terminal, {
-        onDownload: (bytes) => setStatus({ name: "downloading", bytes }),
-        onFirstOutput: () => setStatus({ name: "running" }),
-        onError: (message) => setStatus({ name: "failed", message }),
-      });
-      if (cancelled) void emulator.destroy();
-      else cleanups.push(() => void emulator.destroy());
+      const stopVm = await bootVm(
+        terminal,
+        { challengeId, flag },
+        {
+          onDownload: (bytes) => setStatus({ name: "downloading", bytes }),
+          onFirstOutput: () => setStatus({ name: "running" }),
+          onError: (message) => setStatus({ name: "failed", message }),
+        },
+      );
+      if (cancelled) stopVm();
+      else cleanups.push(stopVm);
     } catch (error) {
       console.error(error);
       setStatus({ name: "failed", message: "The VM could not start in this browser." });
@@ -83,13 +90,13 @@ export function VmTerminal() {
             onClick={start}
             className="rounded bg-accent px-4 py-2 text-sm font-medium text-background hover:brightness-110"
           >
-            {status.name === "failed" ? "Try again" : "Boot VM (13 MB)"}
+            {status.name === "failed" ? "Try again" : "Boot VM (14 MB)"}
           </button>
         )}
       </div>
       <div className="overflow-x-auto rounded border border-line bg-terminal p-3">
         {/* Sized for 80x24 so the page does not jump when the terminal opens. */}
-        <div ref={container} className="min-h-[408px] min-w-[680px]" />
+        <div ref={container} className="min-h-[480px] min-w-[680px]" />
       </div>
     </section>
   );
