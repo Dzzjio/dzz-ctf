@@ -1,0 +1,74 @@
+# Tests every change. Pushing a tag such as vm-v1 also publishes the VM image as a
+# GitHub Release, which the website's build then downloads.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["vm-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: docker compose up -d --wait
+      - run: npm run build
+      - run: npm test
+
+  vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npm run vm:build
+      - run: npm run vm:test
+      - run: sha256sum public/vm/*
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vm
+          path: public/vm
+          if-no-files-found: error
+
+  # Separate, so that only this job can write to the repository. It runs no code
+  # from the repository or from npm.
+  release:
+    if: github.ref_type == 'tag'
+    needs: [site, vm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vm
+      - run: >-
+          gh release create "$TAG" vmlinuz initrd.gz --verify-tag --title "VM image $TAG"
+          --notes "Built and tested by CI from vm/ at this tag. Contains Alpine Linux packages; their source is at https://gitlab.alpinelinux.org/alpine/aports/-/tree/3.25-stable"
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
