@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { getPlayerId } from "../lib/server/auth.ts";
 
 process.env.FLAG_SECRET = "test-only-flag-secret-0123456789abc";
 const { createFlag, isCorrectFlag } = await import("../lib/server/flag.ts");
@@ -38,4 +39,9 @@ test("a missing or short secret is refused", () => {
   process.env.FLAG_SECRET = "short";
   assert.throws(() => createFlag("player", "tidy-up"), /FLAG_SECRET/);
   process.env.FLAG_SECRET = secret;
+});
+
+test("a guest is recognised without any other settings or a database", async () => {
+  assert.equal(process.env.DATABASE_URL, undefined);
+  assert.equal(await getPlayerId(new Headers()), undefined);
 });

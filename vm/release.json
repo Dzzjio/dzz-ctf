@@ -1,0 +1,7 @@
+{
+  "tag": "vm-v1",
+  "sha256": {
+    "vmlinuz": "5db83f9e5a0d8ad9533626bb8b3807459b12b865bd5bcd8a94e5cdfb063df3c0",
+    "initrd.gz": "6414efaae491ebd5512b1361f533e60c9b9760a09dd5048a0000617dd243a7c2"
+  }
+}

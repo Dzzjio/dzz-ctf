@@ -1,6 +1,6 @@
 # Design: CTF practice platform with in-browser Linux VMs
 
-Agreed on 2026-12-18, based on the source of v86 0.5.494 and the hosts' docs at that time. Phases 1 to 4 are done.
+Agreed on 2026-12-18, based on the source of v86 0.5.494 and the hosts' docs at that time. Phases 1 to 5 are done.
 
 ## What can't work as written
 - **The flag can't be hidden from the player.** Their own browser receives it from the API, so DevTools shows it without solving anything. No client-side VM can fix this.
@@ -20,7 +20,7 @@ Agreed on 2026-12-18, based on the source of v86 0.5.494 and the hosts' docs at 
 - **Database: Neon.** Supabase pauses free projects after about 7 quiet days until you restore them by hand, which is bad for a portfolio link. Neon sleeps and wakes by itself.
 - **Login: Better Auth, run inside the app.** Neon's own auth is a hosted version of it, but its package is still in beta and can't be tested without their live service. Running it ourselves works with any Postgres.
 - **Image hosting: Vercel.** The free plan has 100 GB of transfer a month, or about 5,000 first visits at 20 MB. Its 100 MB upload limit applies to CLI deploys.
-- **Image delivery:** GitHub Actions builds the image and attaches it to a Release. The Vercel build downloads it and checks its SHA-256. Browsers keep it in the Cache API under a hashed filename.
+- **Image delivery:** GitHub Actions builds the image and attaches it to a Release. The Vercel build downloads it and checks its SHA-256. Browsers keep it in their normal cache, and only ask whether it has changed. That made the Cache API and hashed filenames unnecessary.
 - **Fallback: Cloudflare R2.** It's free up to 10 GB but has a checkout step, and users report it needs a card. Browsers reportedly can't fetch GitHub Releases directly (no CORS).
 - **Rate limiting:** per-user counts in Postgres, because serverless functions share no memory, plus Vercel's one free firewall rule per IP.
 

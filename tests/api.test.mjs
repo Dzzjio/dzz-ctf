@@ -145,3 +145,13 @@ test("an unknown challenge page answers 404", async () => {
   assert.equal((await fetch(`${BASE}/challenges/nope`)).status, 404);
   assert.equal((await fetch(`${BASE}/challenges/nope`)).status, 404, "the second time too");
 });
+
+test("pages can't be framed or load code from other sites", async () => {
+  const { headers } = await fetch(BASE);
+  assert.match(headers.get("content-security-policy"), /default-src 'self'.*frame-ancestors 'none'/);
+  assert.doesNotMatch(headers.get("content-security-policy"), /unsafe-eval' |http/);
+  // v86 can't boot without these two.
+  assert.match(headers.get("content-security-policy"), /'wasm-unsafe-eval'.*worker-src 'self' blob:/);
+  assert.equal(headers.get("x-content-type-options"), "nosniff");
+  assert.equal(headers.get("x-powered-by"), null);
+});

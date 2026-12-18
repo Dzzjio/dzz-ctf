@@ -45,3 +45,15 @@ test("a solve is recorded once", async () => {
   assert.equal(await recordSolve(player.id, "tidy-up"), false);
   assert.deepEqual(await getSolvedChallenges(player.id), ["tidy-up"]);
 });
+
+test("the database may close idle connections, as Neon does", async () => {
+  await getLeaderboard();
+  const { rowCount } = await db.query(
+    `select pg_terminate_backend(pid) from pg_stat_activity
+     where datname = current_database() and application_name <> 'tests'`,
+  );
+  assert.ok(rowCount > 0, "there was an idle connection to close");
+  // Wait until the pool has noticed. Without an error handler, this crashes.
+  while (getDb().totalCount > 0) await new Promise((resolve) => setImmediate(resolve));
+  assert.ok((await getLeaderboard()).length > 0);
+});
