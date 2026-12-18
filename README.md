@@ -5,14 +5,13 @@ A practice platform for Linux privilege escalation. Every challenge is a real
 [v86](https://github.com/copy/v86) emulator. There are no servers running VMs,
 so the whole site can be hosted for free.
 
-**Status:** three challenges can be played with a placeholder flag. Accounts,
-per-player flags and the leaderboard are not built yet. See
-[docs/DESIGN.md](docs/DESIGN.md).
+**Status:** you can play three challenges, sign in with GitHub and submit your own
+flags. The leaderboard is not built yet. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## What this can't prevent
 
 This is a practice platform, not a competition platform. The VM runs on the
-player's own computer, so the player controls all of it. Each player will get
+player's own computer, so the player controls all of it. Each player gets
 their own flag, which stops people from copying flags from each other or finding
 them in the VM image. It does not stop a player from reading their own flag in
 the browser's developer tools without solving the challenge. No platform that
@@ -25,13 +24,21 @@ You need Node.js 22.18 or newer, and Docker with BuildKit.
 
 ```sh
 npm install
-npm run vm:build   # builds the VM image into public/vm/
-npm run dev        # http://localhost:3000
+npm run vm:build               # builds the VM image into public/vm/
+cp .env.example .env.local     # then fill in the two secrets
+docker compose up -d --wait    # starts the local database
+npm run db:migrate
+npm run dev                    # http://localhost:3000
 ```
+
+Signing in also needs a GitHub OAuth app; `.env.example` says how to fill it in.
+Everything else works without one.
 
 | Command | What it does |
 | --- | --- |
 | `npm run vm:test` | Boots every challenge under Node, checks the flag is protected, and solves it |
+| `npm test` | Tests the flags, the login and the API. Needs the database and `npm run build` |
+| `npm run db:migrate` | Applies new files from `db/migrations` |
 | `npm run lint` | oxlint |
 | `npm run typecheck` | TypeScript |
 | `npm run build` | Production build |
@@ -49,6 +56,19 @@ npm run dev        # http://localhost:3000
    disconnects the shared filesystem. It then sets up the chosen challenge and
    deletes the others. If any step fails, the boot stops.
 5. busybox init logs in the unprivileged `player` user.
+
+## Accounts and flags
+
+- **Login:** [Better Auth](https://better-auth.com) with GitHub. The site asks
+  GitHub for no permissions. It stores the player's username and GitHub id, but
+  no email address and no GitHub token. Each session also records the IP address
+  and browser it came from.
+- **Flags:** `lib/server/flag.ts` derives each flag from a server secret, the
+  player's id and the challenge, using HMAC-SHA256. Flags are never stored.
+- **Submitting:** the server derives the flag again and compares the two in
+  constant time. Players get 10 submissions a minute, counted in Postgres.
+- **Guests** can play without an account. Their VM holds a fixed flag that scores
+  nothing.
 
 ## Add a challenge
 
